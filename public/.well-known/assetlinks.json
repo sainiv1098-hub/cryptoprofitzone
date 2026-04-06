@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.abcpay.twa",
+      "sha256_cert_fingerprints": [
+        "2F:A5:E6:C5:99:4D:04:14:E1:E7:8D:80:90:84:FE:01:DF:2F:E7:09:C4:80:F7:58:75:4C:6A:0F:34:AA:A8:37"
+      ]
+    }
+  }
+]
