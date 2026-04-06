@@ -82,10 +82,10 @@ export default function ReferralPage() {
             <div className="flex-1 overflow-y-auto text-white text-sm leading-relaxed pr-1">
               <h4 className="font-bold text-base mb-2">1. Acceptance of Terms</h4>
               <p className="text-muted mb-4">
-                By registering, accessing, or using the Fastpayz platform, the user agrees to comply with and be bound by these Terms & Conditions, including all policies related to referral bonuses, commissions, and rewards.
+                By registering, accessing, or using the AbcPay platform, the user agrees to comply with and be bound by these Terms & Conditions, including all policies related to referral bonuses, commissions, and rewards.
               </p>
               <p className="text-muted mb-4">
-                Fastpayz reserves the right to modify, update, suspend, or terminate any part of these terms at its sole discretion without prior notice.
+                AbcPay reserves the right to modify, update, suspend, or terminate any part of these terms at its sole discretion without prior notice.
               </p>
 
               <h4 className="font-bold text-base mb-2">2. Referral System Overview</h4>
@@ -96,7 +96,7 @@ export default function ReferralPage() {
                 &bull; Referral bonuses are earned only when new users register using this code and engage in valid, approved, and compliant transactions.
               </p>
               <p className="text-muted mb-4">
-                Fastpayz maintains a multi-level referral structure, which is used solely for tracking and calculating referral-based incentives.
+                AbcPay maintains a multi-level referral structure, which is used solely for tracking and calculating referral-based incentives.
               </p>
 
               <h4 className="font-bold text-base mb-2">3. Nature of Referral Bonuses</h4>

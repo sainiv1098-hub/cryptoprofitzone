@@ -66,7 +66,7 @@ export default function TierCard({ tier }: { tier: Tier }) {
           </div>
 
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-7 h-7 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-md flex items-center justify-center text-white font-bold text-[10px]">F</div>
+            <div className="w-7 h-7 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-md flex items-center justify-center text-white font-bold text-[10px]">A</div>
             <span className="text-lg font-bold text-white">Abc<span className="text-primary-light">Pay</span></span>
           </div>
           <p className="text-yellow-400 text-xs font-semibold italic mb-4">{tier.subtitle}</p>

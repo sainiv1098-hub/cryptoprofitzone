@@ -53,7 +53,7 @@ export default function HomePage() {
           </button>
           <div className="flex items-center gap-1.5">
             <div className="w-7 h-7 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-md flex items-center justify-center text-white font-bold text-xs">
-              F
+              A
             </div>
             <span className="text-lg font-bold text-white">
               Abc<span className="text-primary-light">Pay</span>

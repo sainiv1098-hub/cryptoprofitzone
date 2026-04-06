@@ -45,7 +45,7 @@ export default function LoginPage() {
       <div className="flex flex-col items-center mb-4">
         <div className="flex items-center gap-2 mb-2">
           <div className="w-9 h-9 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-lg flex items-center justify-center text-white font-bold text-base">
-            F
+            A
           </div>
           <h1 className="text-2xl font-bold text-white">
             Abc<span className="text-primary-light">Pay</span>
