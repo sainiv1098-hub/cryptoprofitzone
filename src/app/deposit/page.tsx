@@ -15,43 +15,31 @@ interface Channel {
   type: string;
   minAmount: number;
   maxAmount: number;
-  upiId: string | null;
-  qrCodeUrl: string | null;
-  bankAccountNo: string | null;
-  bankIfsc: string | null;
-  bankName: string | null;
-  bankHolderName: string | null;
-  walletAddress: string | null;
 }
 
 export default function DepositPage() {
-  const { user, token, loading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [depositType, setDepositType] = useState<"normal" | "crypto">("normal");
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "bank">("upi");
+  const [cryptoType, setCryptoType] = useState<"bep20" | "trc20">("bep20");
   const [channels, setChannels] = useState<Channel[]>([]);
-  const [selectedChannel, setSelectedChannel] = useState<string>("");
   const [exchangeRate, setExchangeRate] = useState("102.00");
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
   }, [user, loading, router]);
 
-  // Fetch channels when type or payment method changes
+  // Fetch channels for min/max display
   useEffect(() => {
     const type = depositType === "crypto" ? "crypto" : paymentMethod;
     fetch(`${API_URL}/deposit/channels?type=${type}`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.success) {
-          setChannels(d.channels);
-          if (d.channels.length > 0) setSelectedChannel(d.channels[0].id);
-          else setSelectedChannel("");
-        }
+        if (d.success) setChannels(d.channels);
       })
       .catch(console.error);
   }, [depositType, paymentMethod]);
@@ -66,46 +54,32 @@ export default function DepositPage() {
     }
   }, [depositType]);
 
-  async function handleSubmit() {
+  function handleProceed() {
     setError("");
     if (!amount || parseFloat(amount) <= 0) {
       setError("Please enter a valid amount");
       return;
     }
-    const ch = channels.find((c) => c.id === selectedChannel);
+
+    const ch = channels[0];
     if (ch && (parseFloat(amount) < ch.minAmount || parseFloat(amount) > ch.maxAmount)) {
       setError(`Amount must be between ${ch.minAmount.toLocaleString()} and ${ch.maxAmount.toLocaleString()}`);
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const res = await fetch(`${API_URL}/deposit/create`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          type: depositType,
-          amount,
-          channelId: selectedChannel || undefined,
-          paymentMethod: depositType === "normal" ? paymentMethod : "crypto",
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        router.replace("/home");
-      } else {
-        setError(data.message || "Failed to create deposit");
-      }
-    } catch {
-      setError("Network error");
-    } finally {
-      setSubmitting(false);
-    }
+    const method = depositType === "crypto" ? cryptoType : paymentMethod;
+    const params = new URLSearchParams({
+      type: depositType,
+      amount,
+      method,
+    });
+
+    router.push(`/deposit/payment?${params.toString()}`);
   }
 
   const quickAmounts = depositType === "normal" ? ["10K", "20K", "40K", "80K"] : ["100", "200", "500", "1K"];
   const quickValues = depositType === "normal" ? [10000, 20000, 40000, 80000] : [100, 200, 500, 1000];
-  const selectedCh = channels.find((c) => c.id === selectedChannel);
+  const selectedCh = channels[0];
 
   if (loading || !user) {
     return (
@@ -198,13 +172,14 @@ export default function DepositPage() {
           </p>
         </div>
 
-        {/* Step 3: Payment Method (Normal only) */}
-        {depositType === "normal" && (
-          <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-white font-bold text-xs uppercase tracking-wider">Select Payment Options</p>
-              <span className="text-muted text-[10px] border border-card-border rounded-full px-2.5 py-0.5">STEP 3</span>
-            </div>
+        {/* Step 3: Payment Option */}
+        <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-white font-bold text-xs uppercase tracking-wider">Select Payment Option</p>
+            <span className="text-muted text-[10px] border border-card-border rounded-full px-2.5 py-0.5">STEP 3</span>
+          </div>
+
+          {depositType === "normal" ? (
             <div className="grid grid-cols-2 gap-0 border border-card-border rounded-xl overflow-hidden">
               <button
                 onClick={() => setPaymentMethod("upi")}
@@ -219,123 +194,52 @@ export default function DepositPage() {
                 <BsBank2 size={16} /> BANK
               </button>
             </div>
-          </div>
-        )}
-
-        {/* Step 4 (Normal): Show UPI QR or Bank details */}
-        {depositType === "normal" && (
-          <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-white font-bold text-xs uppercase tracking-wider">
-                {paymentMethod === "upi" ? "Payment QR" : "Bank Details"}
-              </p>
-              <span className="text-muted text-[10px] border border-card-border rounded-full px-2.5 py-0.5">STEP 4</span>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={() => setCryptoType("bep20")}
+                className={`flex items-center gap-3 border rounded-xl p-3 ${
+                  cryptoType === "bep20" ? "border-green-500 bg-green-500/10" : "border-card-border"
+                }`}
+              >
+                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${cryptoType === "bep20" ? "border-green-500" : "border-muted"}`}>
+                  {cryptoType === "bep20" && <div className="w-2.5 h-2.5 rounded-full bg-green-500" />}
+                </div>
+                <div>
+                  <p className="text-white font-semibold text-sm">USDT BEP20</p>
+                  <p className="text-muted text-[10px]">Binance Smart Chain (BSC)</p>
+                </div>
+              </button>
+              <button
+                onClick={() => setCryptoType("trc20")}
+                className={`flex items-center gap-3 border rounded-xl p-3 ${
+                  cryptoType === "trc20" ? "border-green-500 bg-green-500/10" : "border-card-border"
+                }`}
+              >
+                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${cryptoType === "trc20" ? "border-green-500" : "border-muted"}`}>
+                  {cryptoType === "trc20" && <div className="w-2.5 h-2.5 rounded-full bg-green-500" />}
+                </div>
+                <div>
+                  <p className="text-white font-semibold text-sm">USDT TRC20</p>
+                  <p className="text-muted text-[10px]">Tron Network</p>
+                </div>
+              </button>
             </div>
-
-            {channels.length === 0 ? (
-              <p className="text-muted text-xs">No payment details available. Contact admin.</p>
-            ) : paymentMethod === "upi" ? (
-              /* UPI: show QR and UPI ID from admin */
-              <div className="flex flex-col items-center gap-3">
-                {channels[0]?.qrCodeUrl ? (
-                  <img
-                    src={channels[0].qrCodeUrl}
-                    alt="UPI QR Code"
-                    className="w-48 h-48 rounded-xl bg-white p-2 object-contain"
-                  />
-                ) : (
-                  <div className="w-48 h-48 rounded-xl bg-[#1a2744] border border-card-border flex items-center justify-center">
-                    <BsQrCodeScan size={60} className="text-muted" />
-                  </div>
-                )}
-                {channels[0]?.upiId && (
-                  <div className="bg-[#1a2744] border border-card-border rounded-xl px-4 py-2.5 w-full text-center">
-                    <p className="text-muted text-[10px] mb-0.5">UPI ID</p>
-                    <p className="text-white font-semibold text-sm">{channels[0].upiId}</p>
-                  </div>
-                )}
-                <p className="text-muted text-[10px] text-center">Scan the QR or use the UPI ID to make payment</p>
-              </div>
-            ) : (
-              /* Bank: show bank details from admin */
-              <div className="flex flex-col gap-3">
-                {channels.map((ch) => (
-                  <div key={ch.id} className="bg-[#1a2744] border border-card-border rounded-xl p-4">
-                    <div className="flex flex-col gap-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted text-[10px]">Bank Name</span>
-                        <span className="text-white text-xs font-medium">{ch.bankName || "-"}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted text-[10px]">Account No.</span>
-                        <span className="text-white text-xs font-medium">{ch.bankAccountNo || "-"}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted text-[10px]">IFSC Code</span>
-                        <span className="text-white text-xs font-medium">{ch.bankIfsc || "-"}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted text-[10px]">Account Holder</span>
-                        <span className="text-white text-xs font-medium">{ch.bankHolderName || "-"}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                <p className="text-muted text-[10px] text-center">Transfer the amount to the above bank account</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Step 3 (Crypto): Select Channel */}
-        {depositType === "crypto" && (
-          <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-white font-bold text-xs uppercase tracking-wider">Select Channel</p>
-              <span className="text-muted text-[10px] border border-card-border rounded-full px-2.5 py-0.5">STEP 3</span>
-            </div>
-
-            {channels.length === 0 ? (
-              <p className="text-muted text-xs">No channels available</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                {channels.map((ch) => (
-                  <button
-                    key={ch.id}
-                    onClick={() => setSelectedChannel(ch.id)}
-                    className={`text-left border rounded-xl p-3 ${
-                      selectedChannel === ch.id ? "border-green-500 bg-green-500/10" : "border-card-border"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedChannel === ch.id ? "border-green-500" : "border-muted"}`}>
-                        {selectedChannel === ch.id && <div className="w-2 h-2 rounded-full bg-green-500" />}
-                      </div>
-                      <span className="text-white font-semibold text-sm">{ch.name}</span>
-                    </div>
-                    <p className="text-muted text-[10px] ml-6">
-                      Min {ch.minAmount.toLocaleString()} | Max {ch.maxAmount.toLocaleString()}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+          )}
+        </div>
 
         {error && <p className="text-danger text-xs text-center mb-3">{error}</p>}
 
         {/* Proceed button */}
         <button
-          onClick={handleSubmit}
-          disabled={submitting}
-          className="w-full py-3.5 rounded-xl bg-card-border text-white font-semibold text-sm disabled:opacity-50 active:scale-[0.98] transition-transform mb-2"
+          onClick={handleProceed}
+          className="w-full py-3.5 rounded-xl bg-green-600 text-white font-semibold text-sm active:scale-[0.98] transition-transform mb-2"
         >
-          {submitting ? "Processing..." : `Proceed with ${depositType === "crypto" ? "CRYPTO" : paymentMethod.toUpperCase()}`}
+          Proceed
         </button>
 
         <p className="text-muted text-[10px] text-center">
-          Don&apos;t close the app during payment. You&apos;ll be redirected to the payment page.
+          You&apos;ll see payment details on the next page.
         </p>
       </div>
     </div>

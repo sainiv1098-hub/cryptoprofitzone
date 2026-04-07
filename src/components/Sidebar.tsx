@@ -117,7 +117,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         <div className="px-5 pt-8 pb-5">
           <div className="flex items-center gap-3">
             {/* Avatar with repeating pop-up animation */}
-            <div className="w-16 h-16 rounded-full bg-[#e8d5c4] relative overflow-hidden shrink-0">
+            <div className="w-16 h-16 rounded-full bg-[#ffffff] relative overflow-hidden shrink-0">
               {open && (
                 <Image
                   src="/profileavatar.png"
