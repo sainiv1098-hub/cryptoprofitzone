@@ -33,13 +33,17 @@ interface SidebarProps {
   onClose: () => void;
 }
 
+type MenuAction = "telegram-support";
+
 interface MenuSection {
   label: string;
   icon: React.ReactNode;
   expandable?: boolean;
   href?: string;
-  children?: { label: string; icon: React.ReactNode; href?: string }[];
+  children?: { label: string; icon: React.ReactNode; href?: string; action?: MenuAction }[];
 }
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 const menuItems: MenuSection[] = [
   { label: "Home", icon: <FiHome size={20} />, href: "/home" },
@@ -66,23 +70,23 @@ const menuItems: MenuSection[] = [
       { label: "UTR Details", icon: <FiFileText size={18} />, href: "/utr/details" },
     ],
   },
-  {
-    label: "Reports",
-    icon: <FiFileText size={20} />,
-    expandable: true,
-    children: [
-      { label: "Finance Report", icon: <MdBarChart size={18} /> },
-      { label: "Adjustments", icon: <MdOutlineTune size={18} /> },
-    ],
-  },
+  // {
+  //   label: "Reports",
+  //   icon: <FiFileText size={20} />,
+  //   expandable: true,
+  //   children: [
+  //     { label: "Finance Report", icon: <MdBarChart size={18} /> },
+  //     { label: "Adjustments", icon: <MdOutlineTune size={18} /> },
+  //   ],
+  // },
   {
     label: "Help",
     icon: <FiHelpCircle size={20} />,
     expandable: true,
     children: [
-      { label: "FAQ", icon: <MdOutlineQuestionAnswer size={18} /> },
-      { label: "Tutorial", icon: <MdOutlineTune size={18} /> },
-      { label: "Support", icon: <MdHeadsetMic size={18} /> },
+      { label: "FAQ", icon: <MdOutlineQuestionAnswer size={18} />, href: "/faq" },
+      // { label: "Tutorial", icon: <MdOutlineTune size={18} /> },
+      { label: "Support", icon: <MdHeadsetMic size={18} />, action: "telegram-support" },
     ],
   },
   { label: "Refer & Earn", icon: <FiUsers size={20} />, href: "/referral" },
@@ -92,9 +96,30 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [supportLoading, setSupportLoading] = useState(false);
 
   function toggleExpand(label: string) {
     setExpanded(expanded === label ? null : label);
+  }
+
+  async function openTelegramSupport() {
+    if (supportLoading) return;
+    setSupportLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/superadmin/settings/public/telegram_support_url`);
+      const data = await res.json();
+      const url: string | null = data?.value ?? null;
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        onClose();
+      } else {
+        alert("Support is not configured yet. Please try again later.");
+      }
+    } catch {
+      alert("Could not reach support. Check your connection and try again.");
+    } finally {
+      setSupportLoading(false);
+    }
   }
 
   return (
@@ -184,7 +209,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                       <button
                         key={child.label}
                         onClick={() => {
-                          if (child.href) {
+                          if (child.action === "telegram-support") {
+                            openTelegramSupport();
+                          } else if (child.href) {
                             onClose();
                             router.push(child.href);
                           }
