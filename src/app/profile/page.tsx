@@ -31,12 +31,19 @@ interface Tier {
   depositCommission: string;
 }
 
+interface TierProgress {
+  depositTurnover: number;
+  withdrawalTurnover: number;
+  currentTier: Tier | null;
+  nextTier: Tier | null;
+}
+
 export default function ProfilePage() {
-  const { user, loading } = useAuth();
+  const { user, token, loading } = useAuth();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [userTier, setUserTier] = useState<Tier | null>(null);
+  const [progress, setProgress] = useState<TierProgress | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -45,15 +52,23 @@ export default function ProfilePage() {
   }, [user, loading, router]);
 
   useEffect(() => {
-    fetch(`${API_URL}/tiers`)
+    if (!token) return;
+    fetch(`${API_URL}/auth/tier-progress`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.tiers.length > 0) {
-          setUserTier(data.tiers[0]);
+        if (data.success) {
+          setProgress({
+            depositTurnover: data.depositTurnover,
+            withdrawalTurnover: data.withdrawalTurnover,
+            currentTier: data.currentTier,
+            nextTier: data.nextTier,
+          });
         }
       })
       .catch(console.error);
-  }, []);
+  }, [token]);
 
   if (loading || !user) {
     return (
@@ -99,15 +114,17 @@ export default function ProfilePage() {
             <div>
               <p className="text-muted text-[10px] uppercase tracking-wider font-semibold">Profile</p>
               <p className="text-white font-bold text-lg">+91{user.phone}</p>
-              <p className="text-muted text-xs">Starter Tier</p>
+              <p className="text-muted text-xs">
+                {progress?.currentTier ? `${progress.currentTier.name} Tier` : "Starter Tier"}
+              </p>
             </div>
           </div>
         </div>
 
         {/* Tier Card */}
-        {userTier && (
+        {progress?.currentTier && (
           <div className="mb-2">
-            <TierCard tier={userTier} />
+            <TierCard tier={progress.currentTier} />
             <Link href="/tier-benefits" className="block text-center mt-3 mb-4">
               <span className="text-cyan-400 text-xs underline">Click Here To See All Tier Benefits</span>
             </Link>
@@ -115,28 +132,8 @@ export default function ProfilePage() {
         )}
 
         {/* Tier Progress */}
-        <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
-          <p className="text-white font-bold text-xs uppercase tracking-wider mb-2">Tier Progress</p>
-          <p className="text-muted text-xs mb-3">Your Turnover (Last 30 Days)</p>
+        <TierProgressCard progress={progress} />
 
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-cyan-400 text-xs font-bold">BLUE TIER</span>
-            <span className="text-muted text-xs">Silver</span>
-          </div>
-          <div className="w-full h-2 bg-[#1a2744] rounded-full mb-4" />
-
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-white font-bold text-xs">DEPOSIT</span>
-            <span className="text-muted text-xs">0 / 1,000,000</span>
-          </div>
-          <div className="w-full h-2 bg-[#1a2744] rounded-full mb-4" />
-
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-white font-bold text-xs">WITHDRAWAL</span>
-            <span className="text-muted text-xs">0 / 800,000</span>
-          </div>
-          <div className="w-full h-2 bg-[#1a2744] rounded-full" />
-        </div>
 
         {/* Details */}
         <div className="bg-card-bg border border-card-border rounded-2xl p-4">
@@ -177,6 +174,80 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function formatNumber(n: number): string {
+  return Math.floor(n).toLocaleString("en-IN");
+}
+
+function tierTextClass(color: string): string {
+  const map: Record<string, string> = {
+    cyan: "text-cyan-400",
+    gray: "text-gray-300",
+    yellow: "text-yellow-400",
+    platinum: "text-slate-200",
+  };
+  return map[color] ?? "text-white";
+}
+
+function TierProgressCard({ progress }: { progress: TierProgress | null }) {
+  const deposit = progress?.depositTurnover ?? 0;
+  const withdrawal = progress?.withdrawalTurnover ?? 0;
+  const current = progress?.currentTier ?? null;
+  const next = progress?.nextTier ?? null;
+
+  const depositTarget = next?.depositTurnover ?? current?.depositTurnover ?? 0;
+  const withdrawalTarget = next?.withdrawalTurnover ?? current?.withdrawalTurnover ?? 0;
+
+  const depositPct = depositTarget > 0 ? Math.min(100, (deposit / depositTarget) * 100) : 100;
+  const withdrawalPct = withdrawalTarget > 0 ? Math.min(100, (withdrawal / withdrawalTarget) * 100) : 100;
+  const overallPct = next ? Math.min(depositPct, withdrawalPct) : 100;
+
+  return (
+    <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
+      <p className="text-white font-bold text-xs uppercase tracking-wider mb-2">Tier Progress</p>
+      <p className="text-muted text-xs mb-3">Your Turnover (Last 30 Days)</p>
+
+      <div className="flex items-center justify-between mb-1.5">
+        <span className={`${current ? tierTextClass(current.color) : "text-cyan-400"} text-xs font-bold`}>
+          {current ? `${current.label} TIER` : "—"}
+        </span>
+        <span className="text-muted text-xs">{next ? next.name : "Max Tier"}</span>
+      </div>
+      <div className="w-full h-2 bg-[#1a2744] rounded-full mb-4 overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-[width] duration-500"
+          style={{ width: `${overallPct}%` }}
+        />
+      </div>
+
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-white font-bold text-xs">DEPOSIT</span>
+        <span className="text-muted text-xs">
+          {formatNumber(deposit)} / {formatNumber(depositTarget)}
+        </span>
+      </div>
+      <div className="w-full h-2 bg-[#1a2744] rounded-full mb-4 overflow-hidden">
+        <div
+          className="h-full bg-green-500 transition-[width] duration-500"
+          style={{ width: `${depositPct}%` }}
+        />
+      </div>
+
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-white font-bold text-xs">WITHDRAWAL</span>
+        <span className="text-muted text-xs">
+          {formatNumber(withdrawal)} / {formatNumber(withdrawalTarget)}
+        </span>
+      </div>
+      <div className="w-full h-2 bg-[#1a2744] rounded-full overflow-hidden">
+        <div
+          className="h-full bg-amber-500 transition-[width] duration-500"
+          style={{ width: `${withdrawalPct}%` }}
+        />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -44,11 +45,16 @@ export default function LoginPage() {
       {/* Logo */}
       <div className="flex flex-col items-center mb-4">
         <div className="flex items-center gap-2 mb-2">
-          <div className="w-9 h-9 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-lg flex items-center justify-center text-white font-bold text-base">
-            A
-          </div>
+          <Image
+            src="/cryptozonelogo.jpeg"
+            alt="Crypto Profit Zone"
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-lg object-cover"
+            priority
+          />
           <h1 className="text-2xl font-bold text-white">
-            Abc<span className="text-primary-light">Pay</span>
+            Crypto <span className="text-primary-light">Profit Zone</span>
           </h1>
         </div>
         <p className="text-muted text-xs">Fast &bull; Secure &bull; Trusted Payments</p>

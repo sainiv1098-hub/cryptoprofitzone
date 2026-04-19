@@ -1,7 +1,7 @@
 {
-  "name": "AbcPay",
-  "short_name": "AbcPay",
-  "description": "AbcPay - Quick & Easy Payments",
+  "name": "Crypto Profit Zone",
+  "short_name": "Crypto Profit Zone",
+  "description": "Crypto Profit Zone - Quick & Easy Payments",
   "id": "/",
   "start_url": "/",
   "display": "standalone",
@@ -22,7 +22,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512x512.png",
+      "src": "/icons/icon-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

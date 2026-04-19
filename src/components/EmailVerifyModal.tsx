@@ -89,7 +89,7 @@ export default function EmailVerifyModal({ token, onVerified }: Props) {
           </div>
           <div>
             <h3 className="text-white font-semibold text-base">Verify Email</h3>
-            <p className="text-muted text-[10px]">Required to use AbcPay</p>
+            <p className="text-muted text-[10px]">Required to use Crypto Profit Zone</p>
           </div>
         </div>
 

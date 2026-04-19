@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import EmailVerifyModal from "@/components/EmailVerifyModal";
@@ -52,11 +53,16 @@ export default function HomePage() {
             <FiMenu size={20} />
           </button>
           <div className="flex items-center gap-1.5">
-            <div className="w-7 h-7 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-md flex items-center justify-center text-white font-bold text-xs">
-              A
-            </div>
+            <Image
+              src="/cryptozonelogo.jpeg"
+              alt="Crypto Profit Zone"
+              width={28}
+              height={28}
+              className="w-7 h-7 rounded-md object-cover"
+              priority
+            />
             <span className="text-lg font-bold text-white">
-              Abc<span className="text-primary-light">Pay</span>
+              Crypto <span className="text-primary-light">Profit Zone</span>
             </span>
           </div>
         </div>

@@ -10,16 +10,8 @@ export default function Page() {
 
   useEffect(() => {
     if (loading) return;
-    if (user) {
-      router.replace("/home");
-    } else {
-      router.replace("/login");
-    }
+    router.replace(user ? "/home" : "/login");
   }, [user, loading, router]);
 
-  return (
-    <div className="flex flex-1 items-center justify-center min-h-screen">
-      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
+  return <div className="min-h-screen bg-[#0b1120]" />;
 }

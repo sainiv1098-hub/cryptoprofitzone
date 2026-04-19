@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { FiChevronRight, FiChevronLeft, FiStar } from "react-icons/fi";
 
 interface Tier {
@@ -66,8 +67,14 @@ export default function TierCard({ tier }: { tier: Tier }) {
           </div>
 
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-7 h-7 bg-gradient-to-br from-indigo-500 to-cyan-400 rounded-md flex items-center justify-center text-white font-bold text-[10px]">A</div>
-            <span className="text-lg font-bold text-white">Abc<span className="text-primary-light">Pay</span></span>
+            <Image
+              src="/cryptozonelogo.jpeg"
+              alt="Crypto Profit Zone"
+              width={28}
+              height={28}
+              className="w-7 h-7 rounded-md object-cover"
+            />
+            <span className="text-lg font-bold text-white">Crypto <span className="text-primary-light">Profit Zone</span></span>
           </div>
           <p className="text-yellow-400 text-xs font-semibold italic mb-4">{tier.subtitle}</p>
 

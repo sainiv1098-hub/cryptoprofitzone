@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
+import SplashScreen from "@/components/SplashScreen";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,12 +23,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "AbcPay",
-  description: "AbcPay - Fast, Secure, Trusted Payments",
+  title: "Crypto Profit Zone",
+  description: "Crypto Profit Zone - Fast, Secure, Trusted Payments",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "AbcPay",
+    title: "Crypto Profit Zone",
   },
 };
 
@@ -45,6 +46,7 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body className="min-h-full flex flex-col">
+        <SplashScreen />
         <AuthProvider>{children}</AuthProvider>
         <script
           dangerouslySetInnerHTML={{
