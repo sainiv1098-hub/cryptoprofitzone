@@ -209,7 +209,11 @@ function PaymentPage() {
                 <p className="text-white font-bold text-xs uppercase tracking-wider mb-4">Scan & Pay via UPI</p>
 
                 <div className="flex flex-col items-center gap-4">
-                  {channels[0]?.upiId ? (
+                  {channels[0]?.qrCodeUrl ? (
+                    <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
+                      <img src={channels[0].qrCodeUrl} alt="UPI QR" className="w-full h-full object-contain" />
+                    </div>
+                  ) : channels[0]?.upiId ? (
                     <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
                       <QRCode value={`upi://pay?pa=${channels[0].upiId}&am=${amount}&cu=INR`} size={184} />
                     </div>
@@ -301,7 +305,11 @@ function PaymentPage() {
                 ) : (
                   <div className="flex flex-col items-center gap-4">
                     <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
-                      <QRCode value={wallet.address} size={184} />
+                      {wallet.qrUrl ? (
+                        <img src={wallet.qrUrl} alt="Wallet QR" className="w-full h-full object-contain" />
+                      ) : (
+                        <QRCode value={wallet.address} size={184} />
+                      )}
                     </div>
 
                     <div className="bg-[#1a2744] border border-card-border rounded-xl px-4 py-3 w-full">
