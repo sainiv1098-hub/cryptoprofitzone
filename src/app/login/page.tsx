@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import InstallButton from "@/components/InstallButton";
 
 export default function LoginPage() {
   const [phone, setPhone] = useState("");
@@ -42,6 +43,10 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-col min-h-screen w-full max-w-screen overflow-x-hidden bg-[#0b1120] px-5 pt-14 pb-6">
+      {/* Install button — top-right corner, only shown when PWA is installable */}
+      <div className="absolute top-4 right-4">
+        <InstallButton />
+      </div>
       {/* Logo */}
       <div className="flex flex-col items-center mb-4">
         <div className="flex items-center gap-2 mb-2">
