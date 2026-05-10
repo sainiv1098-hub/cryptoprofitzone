@@ -153,7 +153,7 @@ export default function WithdrawPage() {
               <BsCreditCard2Back size={16} className="text-green-400" />
               <span className="text-muted text-[10px]">Available Withdrawal</span>
             </div>
-            <p className="text-white font-bold text-lg">0</p>
+            <p className="text-white font-bold text-lg">{parseFloat(user.balance).toFixed(2)}</p>
           </div>
           <div className="bg-card-bg border border-card-border rounded-2xl p-3">
             <div className="flex items-center justify-between mb-1">
@@ -165,7 +165,7 @@ export default function WithdrawPage() {
                 <FiInfo size={16} className="text-red-500" />
               </button>
             </div>
-            <p className="text-white font-bold text-lg">0.00</p>
+            <p className="text-white font-bold text-lg">{parseFloat(user.wdrHold).toFixed(2)}</p>
           </div>
         </div>
 
