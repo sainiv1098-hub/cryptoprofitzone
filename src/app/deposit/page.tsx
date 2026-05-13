@@ -61,9 +61,9 @@ export default function DepositPage() {
       return;
     }
 
-    const ch = channels[0];
-    if (ch && (parseFloat(amount) < ch.minAmount || parseFloat(amount) > ch.maxAmount)) {
-      setError(`Amount must be between ${ch.minAmount.toLocaleString()} and ${ch.maxAmount.toLocaleString()}`);
+    const amt = parseFloat(amount);
+    if (channels.length > 0 && !channels.some(ch => amt >= ch.minAmount && amt <= ch.maxAmount)) {
+      setError(`No channel available for this amount. Valid range: ${minAmount?.toLocaleString() ?? "500"} – ${maxAmount?.toLocaleString() ?? "200000"}`);
       return;
     }
 
@@ -79,7 +79,8 @@ export default function DepositPage() {
 
   const quickAmounts = depositType === "normal" ? ["10K", "20K", "40K", "80K"] : ["100", "200", "500", "1K"];
   const quickValues = depositType === "normal" ? [10000, 20000, 40000, 80000] : [100, 200, 500, 1000];
-  const selectedCh = channels[0];
+  const minAmount = channels.length > 0 ? Math.min(...channels.map(c => c.minAmount)) : null;
+  const maxAmount = channels.length > 0 ? Math.max(...channels.map(c => c.maxAmount)) : null;
 
   if (loading || !user) {
     return (
@@ -168,7 +169,7 @@ export default function DepositPage() {
           )}
 
           <p className="text-muted text-xs text-center">
-            (Min Amount: {selectedCh?.minAmount?.toLocaleString() || "500"} | Max Amount: {selectedCh?.maxAmount?.toLocaleString() || "200000"})
+            (Min Amount: {minAmount?.toLocaleString() ?? "500"} | Max Amount: {maxAmount?.toLocaleString() ?? "200000"})
           </p>
         </div>
 

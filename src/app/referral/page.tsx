@@ -37,7 +37,7 @@ export default function ReferralPage() {
   }
 
   function handleShare() {
-    const text = `Join Crypto Profit Zone and start earning! Use my referral code: ${user?.referralCode}\n\nDownload now and sign up with my code to get started.`;
+    const text = `💰 Join Crypto Profit Zone & start earning daily!\n\nUse my referral code: *${user?.referralCode}*\n\n✅ Earn real money every day\n✅ Fast withdrawals\n✅ Trusted platform\n\n👉 Sign up now: https://app.cpzone.website`;
     if (navigator.share) {
       navigator.share({ title: "Join Crypto Profit Zone", text });
     } else {
@@ -192,7 +192,7 @@ export default function ReferralPage() {
             <div className="grid grid-cols-3 gap-3">
               <button
                 onClick={() => {
-                  const msg = encodeURIComponent(`Join Crypto Profit Zone and start earning! Use my referral code: ${user.referralCode}\n\nDownload now and sign up with my code to get started.`);
+                  const msg = encodeURIComponent(`💰 Join Crypto Profit Zone & start earning daily!\n\nUse my referral code: *${user.referralCode}*\n\n✅ Earn real money every day\n✅ Fast withdrawals\n✅ Trusted platform\n\n👉 Sign up now: https://app.cpzone.website`);
                   window.open(`https://wa.me/?text=${msg}`, "_blank");
                 }}
                 className="flex flex-col items-center gap-2"

@@ -112,6 +112,8 @@ function PaymentPage() {
 
   const isCrypto = method === "bep20" || method === "trc20";
   const referenceLabel = isCrypto ? "Transaction ID" : "UTR Number";
+  const amt = parseFloat(amount);
+  const selectedChannel = channels.find(ch => amt >= ch.minAmount && amt <= ch.maxAmount) ?? channels[0] ?? null;
 
   async function handleContinue() {
     setError("");
@@ -127,7 +129,7 @@ function PaymentPage() {
         body: JSON.stringify({
           type: type === "crypto" ? "crypto" : "normal",
           amount,
-          channelId: channels[0]?.id || undefined,
+          channelId: selectedChannel?.id || undefined,
           paymentMethod: method,
           utrNumber: utrNumber.trim(),
         }),
@@ -208,37 +210,41 @@ function PaymentPage() {
               <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
                 <p className="text-white font-bold text-xs uppercase tracking-wider mb-4">Scan & Pay via UPI</p>
 
-                <div className="flex flex-col items-center gap-4">
-                  {channels[0]?.qrCodeUrl ? (
-                    <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
-                      <img src={channels[0].qrCodeUrl} alt="UPI QR" className="w-full h-full object-contain" />
-                    </div>
-                  ) : channels[0]?.upiId ? (
-                    <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
-                      <QRCode value={`upi://pay?pa=${channels[0].upiId}&am=${amount}&cu=INR`} size={184} />
-                    </div>
-                  ) : (
-                    <div className="w-52 h-52 rounded-xl bg-[#1a2744] border border-card-border flex items-center justify-center">
-                      <BsQrCodeScan size={60} className="text-muted" />
-                    </div>
-                  )}
-
-                  {channels[0]?.upiId && (
-                    <div className="bg-[#1a2744] border border-card-border rounded-xl px-4 py-3 w-full">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-muted text-[10px] mb-0.5">UPI ID</p>
-                          <p className="text-white font-semibold text-sm">{channels[0].upiId}</p>
-                        </div>
-                        <CopyButton text={channels[0].upiId} label="upi" />
+                {!selectedChannel ? (
+                  <p className="text-muted text-xs">No UPI details available. Contact admin.</p>
+                ) : (
+                  <div className="flex flex-col items-center gap-4">
+                    {selectedChannel.qrCodeUrl ? (
+                      <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
+                        <img src={selectedChannel.qrCodeUrl} alt="UPI QR" className="w-full h-full object-contain" />
                       </div>
-                    </div>
-                  )}
+                    ) : selectedChannel.upiId ? (
+                      <div className="w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center">
+                        <QRCode value={`upi://pay?pa=${selectedChannel.upiId}&am=${amount}&cu=INR`} size={184} />
+                      </div>
+                    ) : (
+                      <div className="w-52 h-52 rounded-xl bg-[#1a2744] border border-card-border flex items-center justify-center">
+                        <BsQrCodeScan size={60} className="text-muted" />
+                      </div>
+                    )}
 
-                  <p className="text-muted text-[10px] text-center">
-                    Scan the QR code or copy the UPI ID to make payment
-                  </p>
-                </div>
+                    {selectedChannel.upiId && (
+                      <div className="bg-[#1a2744] border border-card-border rounded-xl px-4 py-3 w-full">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-muted text-[10px] mb-0.5">UPI ID</p>
+                            <p className="text-white font-semibold text-sm">{selectedChannel.upiId}</p>
+                          </div>
+                          <CopyButton text={selectedChannel.upiId} label="upi" />
+                        </div>
+                      </div>
+                    )}
+
+                    <p className="text-muted text-[10px] text-center">
+                      Scan the QR code or copy the UPI ID to make payment
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -247,44 +253,42 @@ function PaymentPage() {
               <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
                 <p className="text-white font-bold text-xs uppercase tracking-wider mb-4">Bank Transfer Details</p>
 
-                {channels.length === 0 ? (
+                {!selectedChannel ? (
                   <p className="text-muted text-xs">No bank details available. Contact admin.</p>
                 ) : (
                   <div className="flex flex-col gap-3">
-                    {channels.map((ch) => (
-                      <div key={ch.id} className="bg-[#1a2744] border border-card-border rounded-xl p-4">
-                        <div className="flex flex-col gap-3">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-muted text-[10px]">Bank Name</p>
-                              <p className="text-white text-xs font-medium">{ch.bankName || "-"}</p>
-                            </div>
-                            {ch.bankName && <CopyButton text={ch.bankName} label={`bank-${ch.id}`} />}
+                    <div className="bg-[#1a2744] border border-card-border rounded-xl p-4">
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-muted text-[10px]">Bank Name</p>
+                            <p className="text-white text-xs font-medium">{selectedChannel.bankName || "-"}</p>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-muted text-[10px]">Account Number</p>
-                              <p className="text-white text-xs font-medium">{ch.bankAccountNo || "-"}</p>
-                            </div>
-                            {ch.bankAccountNo && <CopyButton text={ch.bankAccountNo} label={`acc-${ch.id}`} />}
+                          {selectedChannel.bankName && <CopyButton text={selectedChannel.bankName} label="bank" />}
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-muted text-[10px]">Account Number</p>
+                            <p className="text-white text-xs font-medium">{selectedChannel.bankAccountNo || "-"}</p>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-muted text-[10px]">IFSC Code</p>
-                              <p className="text-white text-xs font-medium">{ch.bankIfsc || "-"}</p>
-                            </div>
-                            {ch.bankIfsc && <CopyButton text={ch.bankIfsc} label={`ifsc-${ch.id}`} />}
+                          {selectedChannel.bankAccountNo && <CopyButton text={selectedChannel.bankAccountNo} label="acc" />}
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-muted text-[10px]">IFSC Code</p>
+                            <p className="text-white text-xs font-medium">{selectedChannel.bankIfsc || "-"}</p>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-muted text-[10px]">Account Holder</p>
-                              <p className="text-white text-xs font-medium">{ch.bankHolderName || "-"}</p>
-                            </div>
-                            {ch.bankHolderName && <CopyButton text={ch.bankHolderName} label={`holder-${ch.id}`} />}
+                          {selectedChannel.bankIfsc && <CopyButton text={selectedChannel.bankIfsc} label="ifsc" />}
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-muted text-[10px]">Account Holder</p>
+                            <p className="text-white text-xs font-medium">{selectedChannel.bankHolderName || "-"}</p>
                           </div>
+                          {selectedChannel.bankHolderName && <CopyButton text={selectedChannel.bankHolderName} label="holder" />}
                         </div>
                       </div>
-                    ))}
+                    </div>
                     <p className="text-muted text-[10px] text-center">
                       Transfer the exact amount to the above bank account
                     </p>

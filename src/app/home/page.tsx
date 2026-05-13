@@ -194,7 +194,18 @@ export default function HomePage() {
         </div>
 
         {/* Deposit Requests */}
+        {/* <RequestSection
+          title="DEPOSIT REQUESTS"
+          items={depositRequests}
+          onViewAll={() => router.push("/history/deposit-requests")}
+        />
 
+        Withdrawal Requests
+        <RequestSection
+          title="WITHDRAWAL REQUESTS"
+          items={withdrawalRequests}
+          onViewAll={() => router.push("/history/withdrawal-requests")}
+        /> */}
 
         {/* Security Deposits */}
         <RequestSection
