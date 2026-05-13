@@ -9,9 +9,16 @@ import { BsWhatsapp } from "react-icons/bs";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
-interface Referral {
+interface ReferredUser {
   id: string;
   phone: string;
+  createdAt: string;
+}
+
+interface CommissionTx {
+  id: string;
+  amount: string;
+  referredUserPhone: string;
   createdAt: string;
 }
 
@@ -22,11 +29,37 @@ export default function ReferralPage() {
   const [copied, setCopied] = useState(false);
   const [showTnc, setShowTnc] = useState(false);
   const [activeTab, setActiveTab] = useState<"referred" | "commission">("referred");
-  const [referrals, setReferrals] = useState<Referral[]>([]);
+
+  const [referredList, setReferredList] = useState<ReferredUser[]>([]);
+  const [commissionTxs, setCommissionTxs] = useState<CommissionTx[]>([]);
+  const [totalEarned, setTotalEarned] = useState("0.00");
+  const [weekEarnings, setWeekEarnings] = useState("0.00");
+  const [dataLoading, setDataLoading] = useState(true);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
   }, [user, loading, router]);
+
+  useEffect(() => {
+    if (!token) return;
+    const h = { Authorization: `Bearer ${token}` };
+    setDataLoading(true);
+
+    Promise.all([
+      fetch(`${API_URL}/referral/referred-list`, { headers: h }).then((r) => r.json()),
+      fetch(`${API_URL}/referral/stats`, { headers: h }).then((r) => r.json()),
+    ])
+      .then(([listData, statsData]) => {
+        if (listData.success) setReferredList(listData.data);
+        if (statsData.success) {
+          setCommissionTxs(statsData.transactions);
+          setTotalEarned(parseFloat(statsData.totalEarned).toFixed(2));
+          setWeekEarnings(parseFloat(statsData.weekEarnings).toFixed(2));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setDataLoading(false));
+  }, [token]);
 
   function handleCopy() {
     if (user) {
@@ -55,15 +88,21 @@ export default function ReferralPage() {
     );
   }
 
-  // Current commission cycle dates
+  // Current commission cycle dates (Mon–Sun)
   const now = new Date();
-  const dayOfWeek = now.getDay();
+  const day = now.getDay();
+  const diffToMon = day === 0 ? -6 : 1 - day;
   const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - ((dayOfWeek + 1) % 7));
+  startOfWeek.setDate(now.getDate() + diffToMon);
   const endOfWeek = new Date(startOfWeek);
   endOfWeek.setDate(startOfWeek.getDate() + 6);
   const formatDate = (d: Date) =>
     `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+
+  function maskPhone(phone: string) {
+    if (phone.length <= 4) return phone;
+    return phone.slice(0, 2) + "****" + phone.slice(-4);
+  }
 
   return (
     <div className="flex flex-col h-screen bg-[#0b1120] w-full overflow-hidden">
@@ -100,29 +139,17 @@ export default function ReferralPage() {
               </p>
 
               <h4 className="font-bold text-base mb-2">3. Nature of Referral Bonuses</h4>
-              <p className="text-muted mb-2">
-                Referral bonuses are incentives, not guaranteed income.
-              </p>
-              <p className="text-muted mb-2">
-                Bonuses are calculated based on user earnings, not on deposits alone.
-              </p>
-              <p className="text-muted mb-2">
-                All referral bonuses are performance-based and subject to:
-              </p>
+              <p className="text-muted mb-2">Referral bonuses are incentives, not guaranteed income.</p>
+              <p className="text-muted mb-2">Bonuses are calculated based on user earnings, not on deposits alone.</p>
+              <p className="text-muted mb-2">All referral bonuses are performance-based and subject to:</p>
               <p className="text-muted mb-2">&bull; System rules</p>
               <p className="text-muted mb-2">&bull; Anti-fraud checks</p>
               <p className="text-muted mb-4">&bull; Administrative approval</p>
 
               <h4 className="font-bold text-base mb-2">4. Commission Cycles</h4>
-              <p className="text-muted mb-2">
-                Commissions are calculated on a weekly cycle basis.
-              </p>
-              <p className="text-muted mb-2">
-                Earnings will be credited after cycle completion and verification by the admin team.
-              </p>
-              <p className="text-muted mb-4">
-                Pending payouts are subject to review and may be adjusted if discrepancies are found.
-              </p>
+              <p className="text-muted mb-2">Commissions are calculated on a weekly cycle basis.</p>
+              <p className="text-muted mb-2">Earnings will be credited after cycle completion and verification by the admin team.</p>
+              <p className="text-muted mb-4">Pending payouts are subject to review and may be adjusted if discrepancies are found.</p>
 
               <h4 className="font-bold text-base mb-2">5. Prohibited Activities</h4>
               <p className="text-muted mb-2">&bull; Self-referrals or creating fake accounts</p>
@@ -148,12 +175,12 @@ export default function ReferralPage() {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
-        {/* Hero section - gradient bg */}
+        {/* Hero section */}
         <div className="bg-gradient-to-b from-[#1a2744] via-[#0f1e38] to-cyan-900/30 px-4 pt-6 pb-8 text-center">
           <p className="text-white text-base font-medium mb-1">Your Lifetime Referral Earnings</p>
-          <p className="text-yellow-400 text-3xl font-bold mb-3">&#8377;0.00</p>
+          <p className="text-yellow-400 text-3xl font-bold mb-3">&#8377;{totalEarned}</p>
           <p className="text-muted text-xs mb-5 px-4">
-            Invite & Refer your circle, share the benefits, and enjoy rewards together.
+            Invite &amp; Refer your circle, share the benefits, and enjoy rewards together.
           </p>
 
           {/* Referral code */}
@@ -177,7 +204,7 @@ export default function ReferralPage() {
               <p className="text-black font-semibold text-sm">
                 {formatDate(startOfWeek)} - {formatDate(endOfWeek)}
               </p>
-              <p className="text-black font-bold text-xl">&#8377;0.00</p>
+              <p className="text-black font-bold text-xl">&#8377;{weekEarnings}</p>
             </div>
             <div className="border-t border-black/20 pt-2">
               <p className="text-black font-bold text-xs">PENDING PAYOUT</p>
@@ -223,19 +250,15 @@ export default function ReferralPage() {
               <button
                 onClick={() => setActiveTab("referred")}
                 className={`py-3 text-sm font-semibold text-center transition-colors ${
-                  activeTab === "referred"
-                    ? "bg-yellow-400 text-black"
-                    : "text-muted"
+                  activeTab === "referred" ? "bg-yellow-400 text-black" : "text-muted"
                 }`}
               >
-                Referred List
+                Referred List ({referredList.length})
               </button>
               <button
                 onClick={() => setActiveTab("commission")}
                 className={`py-3 text-sm font-semibold text-center transition-colors ${
-                  activeTab === "commission"
-                    ? "bg-yellow-400 text-black"
-                    : "text-muted"
+                  activeTab === "commission" ? "bg-yellow-400 text-black" : "text-muted"
                 }`}
               >
                 Commission Details
@@ -244,15 +267,64 @@ export default function ReferralPage() {
           </div>
 
           {/* Tab content */}
-          {activeTab === "referred" ? (
-            <div className="text-center py-6">
-              <p className="text-muted text-sm">No referrals yet!</p>
+          {dataLoading ? (
+            <div className="flex justify-center py-8">
+              <div className="w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
             </div>
+          ) : activeTab === "referred" ? (
+            referredList.length === 0 ? (
+              <div className="text-center py-6">
+                <p className="text-muted text-sm">No referrals yet!</p>
+                <p className="text-muted text-xs mt-1">Share your code to start earning.</p>
+              </div>
+            ) : (
+              <div className="bg-card-bg border border-card-border rounded-2xl overflow-hidden">
+                {referredList.map((r, i) => (
+                  <div
+                    key={r.id}
+                    className={`flex items-center justify-between px-4 py-3 ${
+                      i < referredList.length - 1 ? "border-b border-card-border/50" : ""
+                    }`}
+                  >
+                    <div>
+                      <p className="text-white font-semibold text-sm">{maskPhone(r.phone)}</p>
+                      <p className="text-muted text-[10px] mt-0.5">
+                        Joined {new Date(r.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">
+                      Active
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )
           ) : (
-            <div className="text-center py-6">
-              <p className="text-muted text-sm">No commission data yet.</p>
-              <p className="text-muted text-xs mt-1">Commission rates are set by the admin.</p>
-            </div>
+            commissionTxs.length === 0 ? (
+              <div className="text-center py-6">
+                <p className="text-muted text-sm">No commission earned yet.</p>
+                <p className="text-muted text-xs mt-1">You earn when your referred users make their first deposit.</p>
+              </div>
+            ) : (
+              <div className="bg-card-bg border border-card-border rounded-2xl overflow-hidden">
+                {commissionTxs.map((tx, i) => (
+                  <div
+                    key={tx.id}
+                    className={`flex items-center justify-between px-4 py-3 ${
+                      i < commissionTxs.length - 1 ? "border-b border-card-border/50" : ""
+                    }`}
+                  >
+                    <div>
+                      <p className="text-white font-semibold text-sm">{maskPhone(tx.referredUserPhone)}</p>
+                      <p className="text-muted text-[10px] mt-0.5">
+                        {new Date(tx.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <p className="text-yellow-400 font-bold text-sm">+&#8377;{parseFloat(tx.amount).toFixed(2)}</p>
+                  </div>
+                ))}
+              </div>
+            )
           )}
         </div>
       </div>

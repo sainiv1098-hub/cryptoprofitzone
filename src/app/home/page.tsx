@@ -163,7 +163,7 @@ export default function HomePage() {
         <div className="bg-card-bg border border-card-border rounded-2xl p-4 mb-4">
           <div className="grid grid-cols-2 gap-4 mb-4">
             <BalanceItem icon={<FiDollarSign size={18} />} label="Net Balance" value={parseFloat(user.balance).toFixed(2)} />
-            <BalanceItem icon={<FiDollarSign size={18} />} label="Commission Earned" value="0.00" />
+            <BalanceItem icon={<FiDollarSign size={18} />} label="Commission Earned" value={parseFloat(user.commissionEarned).toFixed(2)} />
             <BalanceItem icon={<FiLock size={18} />} label="Blocked Deposit" value={parseFloat(user.blockedDeposit).toFixed(2)} />
             <BalanceItem icon={<FiClock size={18} />} label={`WDR Hold(${pendingWdrCount})`} value={parseFloat(user.wdrHold).toFixed(2)} />
           </div>

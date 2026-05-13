@@ -12,6 +12,7 @@ interface User {
   emailVerified: boolean;
   role: string;
   balance: string;
+  commissionEarned: string;
   blockedDeposit: string;
   wdrHold: string;
   referralCode: string;
