@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import SplashScreen from "@/components/SplashScreen";
+import MaintenanceProvider from "@/components/MaintenanceProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,7 +46,9 @@ export default function RootLayout({
       <head></head>
       <body className="min-h-full flex flex-col">
         <SplashScreen />
-        <AuthProvider>{children}</AuthProvider>
+        <MaintenanceProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </MaintenanceProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `
